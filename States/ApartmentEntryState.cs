@@ -10,7 +10,7 @@ namespace FFXIVVenues.Veni.States
 {
     class ApartmentEntryState : IState
     {
-        public Task Init(InteractionContext c)
+        public Task Enter(InteractionContext c)
         {
             c.Session.RegisterMessageHandler(this.OnMessageReceived);
             return c.Interaction.RespondAsync($"{MessageRepository.ConfirmMessage.PickRandom()} {MessageRepository.AskForApartmentMessage.PickRandom()}",
@@ -29,9 +29,9 @@ namespace FFXIVVenues.Veni.States
             venue.Location.Apartment = apartment;
 
             if (c.Session.GetItem<bool>("modifying"))
-                return c.Session.ShiftState<ConfirmVenueState>(c);
+                return c.Session.MoveStateAsync<ConfirmVenueState>(c);
 
-            return c.Session.ShiftState<SfwEntryState>(c);
+            return c.Session.MoveStateAsync<SfwEntryState>(c);
         }
 
     }
