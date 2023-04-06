@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using Discord;
+using FFXIVVenues.Veni.Authorisation;
 using FFXIVVenues.Veni.Infrastructure.Components;
 using FFXIVVenues.Veni.Infrastructure.Context;
 using FFXIVVenues.Veni.Infrastructure.Context.Abstractions;
@@ -13,12 +14,12 @@ public class EditPhotoHandler : IComponentHandler
 {
     public static string Key => "CONTROL_EDIT_PHOTO";
     
-    private readonly IStaffService _staffService;
+    private readonly IAuthorizer _authorizer;
     private readonly IApiService _apiService;
 
-    public EditPhotoHandler(IStaffService staffService, IApiService apiService)
+    public EditPhotoHandler(IAuthorizer authorizer, IApiService apiService)
     {
-        this._staffService = staffService;
+        this._authorizer = authorizer;
         this._apiService = apiService;
     }
     
@@ -30,7 +31,7 @@ public class EditPhotoHandler : IComponentHandler
         var user = context.Interaction.User.Id;
         var venueId = args[0];
         var venue = await this._apiService.GetVenueAsync(venueId);
-        if (!this._staffService.IsEditor(user) && !venue.Managers.Contains(user.ToString()))
+        if (! this._authorizer.Authorize(user, Permission.EditPhotography, venue).Authorized)
             return;
         
         context.Session.SetItem("venue", venue);
