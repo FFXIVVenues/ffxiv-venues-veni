@@ -34,6 +34,9 @@ namespace FFXIVVenues.Veni.VenueAuditing.MassAudit.Commands
                 case PauseResult.NothingToPause:
                     await context.Interaction.FollowupAsync("There's no current mass audit to pause. 🤔");
                     break;
+                case PauseResult.Closed:
+                    await context.Interaction.FollowupAsync("Last mass audit is closed. 🤔");
+                    break;
                 case PauseResult.AlreadyPaused:
                     await context.Interaction.FollowupAsync("Current mass audit is already paused. 🤔");
                     break;
