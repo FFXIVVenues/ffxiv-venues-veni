@@ -9,20 +9,11 @@ using FFXIVVenues.Veni.Infrastructure.Context;
 namespace FFXIVVenues.Veni.VenueAuditing.MassAudit.Commands
 {
     [DiscordCommand("massaudit status", "Get a brief update on the progress of a current audit round.")] 
-    public class MassAuditStatusCommand : ICommandHandler
+    public class MassAuditStatusCommand(IAuthorizer authorizer, IMassAuditService massAuditService) : ICommandHandler
     {
-        private readonly IAuthorizer _authorizer;
-        private readonly IMassAuditService _massAuditService;
-
-        public MassAuditStatusCommand(IAuthorizer authorizer, IMassAuditService massAuditService)
-        {
-            _authorizer = authorizer;
-            _massAuditService = massAuditService;
-        }
-
         public async Task HandleAsync(SlashCommandVeniInteractionContext context)
         {
-            var authorized = this._authorizer.Authorize(context.Interaction.User.Id, Permission.ReportMassAudit, null);
+            var authorized = authorizer.Authorize(context.Interaction.User.Id, Permission.ReportMassAudit, null);
             if (!authorized.Authorized)
             {
                 await context.Interaction.RespondAsync("Sorry, I can't let you do that. 👀", ephemeral: true);
@@ -32,7 +23,7 @@ namespace FFXIVVenues.Veni.VenueAuditing.MassAudit.Commands
             await context.Interaction.DeferAsync();
             context.TypingHandle?.Dispose();
 
-            var summary = await this._massAuditService.GetStatusSummaryAsync();
+            var summary = await massAuditService.GetSummaryAsync();
             if (summary == null)
             {
                 await context.Interaction.FollowupAsync("There has never been a mass audit to summarize.");

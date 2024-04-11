@@ -28,7 +28,7 @@ namespace FFXIVVenues.Veni.VenueAuditing.MassAudit.Commands
             }
 
             await context.Interaction.DeferAsync();
-            var result = await this._massAuditService.ResumeMassAuditAsync(false);
+            var result = await this._massAuditService.ResumeAsync(false);
             switch (result)
             {
                 case ResumeResult.AlreadyRunning:
@@ -40,7 +40,7 @@ namespace FFXIVVenues.Veni.VenueAuditing.MassAudit.Commands
                 case ResumeResult.ResumedActive:
                     await context.Interaction.FollowupAsync("A mass audit that did not gracefully stop has been resumed. 🤔");
                     break;
-                case ResumeResult.ResumedInactive:
+                case ResumeResult.ResumedPaused:
                     await context.Interaction.FollowupAsync("The mass audit has been resumed. 🥳");
                     break;
             }
