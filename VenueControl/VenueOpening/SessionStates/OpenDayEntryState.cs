@@ -22,7 +22,7 @@ internal class OpenDayEntryState : ISessionState
         var timezone = c.Session.GetItem<string>(SessionKeys.TIMEZONE_ID);
         var selectComponent = new SelectMenuBuilder()
             .WithCustomId(c.Session.RegisterComponentHandler(OnSelect, ComponentPersistence.ClearRow));
-        foreach (var date in this.NextNDates(21, timezone))
+        foreach (var date in DateHelper.GetNextNDates(21, timezone))
             selectComponent.AddOption(date.ToString("dddd dd MMMM"), date.ToString());
         return new ComponentBuilder().WithSelectMenu(selectComponent);
     }
@@ -34,20 +34,5 @@ internal class OpenDayEntryState : ISessionState
         return c.Session.MoveStateAsync<OpenTimeEntryState>(c);
     }
     
-    private IEnumerable<DateTimeOffset> NextNDates(int n, string timeZoneId)
-    {
-        var timezone = TimeZoneInfo.FindSystemTimeZoneById(timeZoneId);
-        var now = DateTime.UtcNow;
-        var offset = timezone.GetUtcOffset(now);
-        now = now.Add(offset);
-        var current = new DateTimeOffset(now.Year, now.Month, now.Day, 0, 0, 0, offset);
-
-        yield return current; 
-        for (var i = 0; i < n; i++)
-        {
-            current = current.AddDays(1);
-            yield return current;
-        }
-    }
 }
 
